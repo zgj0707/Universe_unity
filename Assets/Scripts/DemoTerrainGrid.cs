@@ -104,12 +104,20 @@ public partial class DemoBootstrap
     void SyncTerrainTechState()
     {
         bool canCross = techDone != null && techDone.Contains("era20_steel_bridge");
-        bool reducedCross = techDone != null && techDone.Contains("era20_bridge_big");
-        bool reducedSlope = techDone != null && techDone.Contains("era20_concrete_sleeper");
+        float crossBonus = 1.50f, terrainScale = 1f;
+        if (techDone != null)
+        {
+            if (techDone.Contains("era20_bridge_big")) crossBonus = Mathf.Min(crossBonus, 0.75f);
+            if (techDone.Contains("era20_tunnel_boring")) crossBonus = Mathf.Min(crossBonus, 0.45f);
+            if (techDone.Contains("immersed_tunnel")) crossBonus = Mathf.Min(crossBonus, 0.25f);
+            if (techDone.Contains("rack")) terrainScale *= 0.80f;
+            if (techDone.Contains("era20_concrete_sleeper")) terrainScale *= 0.65f;
+            if (techDone.Contains("ballastless_track")) terrainScale *= 0.70f;
+        }
 
         TerrainField.CanCrossHazard = canCross;
-        TerrainField.HazardCrossPenaltyBonus = reducedCross ? 0.75f : 1.50f;
-        TerrainField.TerrainPenaltyScale = reducedSlope ? 0.65f : 1.00f;
+        TerrainField.HazardCrossPenaltyBonus = crossBonus;
+        TerrainField.TerrainPenaltyScale = terrainScale;
     }
 
     void SyncTerrainAndGridForRegion(string regionId)

@@ -34,19 +34,10 @@ public partial class DemoBootstrap
 
     static readonly BgmTrackInfo[] BgmCatalog =
     {
-        new BgmTrackInfo("Audio/Between_the_Bow_and_Breath", "Between_the_Bow_and_Breath", "《弓弦与呼吸之间》（经典长曲）", "琴弓轻落，弦音随呼吸起伏，记录每一段缓慢而温柔的星海时光。"),
-        new BgmTrackInfo("Audio/bgm_moon_near", "bgm_moon_near", "《月之亮面茶室晨曦》", "晨光漫过亮面穹顶，茶烟袅袅，笔尖在手帐上写下第一条月面航线。"),
-        new BgmTrackInfo("Audio/bgm_moon_far", "bgm_moon_far", "《月背石板微风》", "银色月辉落满古老石板，微风掠过静默环山，星辰在远方悄然守望。"),
-        new BgmTrackInfo("Audio/bgm_mars", "bgm_mars", "《火星红砂星海》", "红色沙丘绵延向天际，铁轨穿过风沙与星海，载着开拓者的期盼前行。"),
-        new BgmTrackInfo("Audio/bgm_morning_light_moon", "bgm_morning_light_moon", "《月面晨光》", "微光苏醒在环形山巅，柔和琴键唤醒沉睡的星港与早班列车。"),
-        new BgmTrackInfo("Audio/bgm_silver_courtyard", "bgm_silver_courtyard", "《银庭独步》", "独自漫步于银白静谧的庭院，只听见心底回响的宇宙低语。"),
-        new BgmTrackInfo("Audio/bgm_martian_sunset", "bgm_martian_sunset", "《火星铁道落日》", "暮色将红砂染成琥珀，远航列车沿着落日余晖缓缓驶向下一座港湾。"),
+        new BgmTrackInfo("Audio/Between_the_Bow_and_Breath", "Between_the_Bow_and_Breath", "《弓弦与呼吸之间》", "琴弓轻落，弦音随呼吸起伏，记录每一段缓慢而温柔的星海时光。"),
         new BgmTrackInfo("Audio/bgm_celestial_voyage", "bgm_celestial_voyage", "《星汉漫歌》", "跨越星汉与陨石带，漫天繁星为每一段旅途轻轻唱和。"),
-        new BgmTrackInfo("Audio/bgm_archive_memories", "bgm_archive_memories", "《记忆档案馆》", "一页页泛黄的营运手记与车票，珍藏着岁月与相遇的温度。"),
-        new BgmTrackInfo("Audio/bgm_felt_woodwinds", "bgm_felt_woodwinds", "《毡音木管协奏》", "温暖毡音钢琴与清澈木管交织，像午后茶室里最安宁的一场重逢。"),
-        new BgmTrackInfo("Audio/bgm_midnight_orbital", "bgm_midnight_orbital", "《夜轨星茫》", "午夜轨道列车穿行在无垠星茫之中，窗外灯火点亮深邃夜空。"),
-        new BgmTrackInfo("Audio/bgm_midnight_orbital_lofi", "bgm_midnight_orbital_lofi", "《星茫夜轨 · Lo-Fi 版》", "黑胶微噪伴着温柔节拍，轨道列车在午夜星海里不紧不慢地摇晃前行。"),
-        new BgmTrackInfo("Audio/bgm_pipa_classical_cn", "bgm_pipa_classical_cn", "《星夜琵琶 · 国风雅韵》", "琵琶清弹落玉盘，山水余韵伴着月色与星轨缓缓流淌。")
+        new BgmTrackInfo("Audio/bgm_pipa_classical_cn", "bgm_pipa_classical_cn", "《星夜琵琶 国风雅韵》", "琵琶清弹落玉盘，山水余韵伴着月色与星轨缓缓流淌。"),
+        new BgmTrackInfo("Audio/bgm_silver_courtyard", "bgm_silver_courtyard", "《银庭独步》", "独自漫步于银白静谧的庭院，只听见心底回响的宇宙低语。")
     };
 
     AudioSource musicB;
@@ -74,9 +65,9 @@ public partial class DemoBootstrap
 
     static string RegionBgmResource(string region)
     {
-        if (region == "月背") return "Audio/bgm_moon_far";
-        if (IsMarsRegion(region)) return "Audio/bgm_mars";
-        return "Audio/bgm_moon_near";
+        if (region == "月背") return "Audio/bgm_silver_courtyard";
+        if (IsMarsRegion(region)) return "Audio/bgm_celestial_voyage";
+        return "Audio/Between_the_Bow_and_Breath";
     }
 
     static int FindBgmCatalogIndexByClipName(string clipName)
@@ -90,9 +81,9 @@ public partial class DemoBootstrap
 
     static string RegionShortBgmTitle(string region)
     {
-        if (region == "月背") return HasCustomBgm("月背") ? "《月背石板微风》" : BgmCatalog[0].cnTitle;
-        if (IsMarsRegion(region)) return HasCustomBgm(region) ? "《火星红砂星海》" : BgmCatalog[0].cnTitle;
-        return HasCustomBgm("月之亮面") ? "《月之亮面茶室晨曦》" : BgmCatalog[0].cnTitle;
+        if (region == "月背") return "《银庭独步》";
+        if (IsMarsRegion(region)) return "《星汉漫歌》";
+        return "《弓弦与呼吸之间》";
     }
 
     static string BgmTitleByResourceName(string clipName)
@@ -113,9 +104,9 @@ public partial class DemoBootstrap
         }
         if (bgmPlayMode == 2)
         {
-            if (currentRegion == "月背") return "bgm_moon_far";
-            if (IsMarsRegion(currentRegion)) return "bgm_mars";
-            return "bgm_moon_near";
+            if (currentRegion == "月背") return "bgm_silver_courtyard";
+            if (IsMarsRegion(currentRegion)) return "bgm_celestial_voyage";
+            return "Between_the_Bow_and_Breath";
         }
         return BgmCatalog[0].clipName;
     }
@@ -133,9 +124,9 @@ public partial class DemoBootstrap
 
     string CurrentBgmDropdownLabel()
     {
-        if (bgmPlayMode == 0) return "随机播放 · 全馆藏轮播";
-        if (bgmPlayMode == 2) return "跟随区域 · 随月面/火星切换";
-        return "单曲循环 · " + BgmCatalog[Mathf.Clamp(selectedBgmTrackIndex, 0, BgmCatalog.Length - 1)].cnTitle;
+        if (bgmPlayMode == 0) return "随机播放 全馆藏轮播";
+        if (bgmPlayMode == 2) return "跟随区域 随月面/火星切换";
+        return "单曲循环 " + BgmCatalog[Mathf.Clamp(selectedBgmTrackIndex, 0, BgmCatalog.Length - 1)].cnTitle;
     }
 
     static bool HasCustomBgm(string region)

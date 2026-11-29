@@ -191,7 +191,7 @@ public partial class DemoBootstrap
         AddHistory("piston", "离子柱塞与传动", 3, 1, 2, "聚变腔内的等离子推动离子柱塞，经机械传动带动悬浮轮。", "pressure");
         AddHistory("valve", "聚变炉安全阀", 5, 1, 2, "安全阀帮助释放过高的聚变炉压力，降低等离子动力运行的风险。", "pressure");
         AddHistoryLoco(0, 3, 2, "2045 年的先驱号I型飞车是早期磁轨等离子牵引的重要里程碑。完成后赠送一辆并解锁购买。", "piston", "rail");
-        AddHistory("rack", "齿轨牵引", 1, 3, 2, "早期工程师曾借助齿轮与齿轨传递牵引力，以解决对轮轨黏着力不足的担忧。", LocoKey(0));
+        AddHistory("rack", "齿轨牵引", 1, 3, 2, "早期工程师曾借助齿轮与齿轨传递牵引力，以解决对轮轨黏着力不足的担忧，并降低 20% 坡度与高程地形惩罚。", LocoKey(0));
         AddHistory("adhesion", "轮轨黏着", 5, 3, 3, "利用悬浮轮与磁轨之间的摩擦传递牵引力，为不依赖齿轨的飞车提供路径。", LocoKey(0));
         AddHistory("damage", "磁轨受损", 0, 4, -2, "早期飞车重量与脆弱磁轨之间的矛盾造成磁轨损坏，显示新技术需要配套改进。", "rack");
         AddHistoryLoco(1, 1, 4, "2050 年月神号采用齿轨传动，是早期商业等离子飞车的代表之一。", "rack");
@@ -260,10 +260,10 @@ public partial class DemoBootstrap
 
         // 曲速纪 · 高速智行卷册（2000—2025+）
         AddEraHistory(2, 2002, ResearchEffect.Capacity, "cbtc_signaling", "CBTC 移动信标闭塞星控", 6, "无线车地双向通信实现精细追踪间隔控制，让高峰高密发车从容高效。");
-        AddEraHistory(2, 2005, ResearchEffect.Track, "ballastless_track", "超导磁浮道床精调技术", 5, "毫米级高精度超导磁浮道床兼顾 300+ 星速平顺舒适度与更低长周期养护开销。", "cbtc_signaling");
+        AddEraHistory(2, 2005, ResearchEffect.Track, "ballastless_track", "超导磁浮道床精调技术", 5, "毫米级高精度超导磁浮道床再降低 30% 坡度与高程地形惩罚，并减少长周期养护开销。", "cbtc_signaling");
         AddEraHistoryLoco(2, 14, "轻量化铝合金动力分散型高速跃迁星车组，加速迅猛且兼顾大客流城际公交化运营。", "cbtc_signaling", "ballastless_track");
         AddEraHistory(2, 2010, ResearchEffect.Vehicle, "regen_braking", "再生制动能量回馈", 6, "进站制动电能高效回馈牵引供电网供邻车复用，大幅压低整线牵引电耗。", LocoKey(14));
-        AddEraHistory(2, 2013, ResearchEffect.Demand, "immersed_tunnel", "地月引力弹弓航道工程", 5, "深水引力弹弓航道与超长跨星海大桥彻底打通星星湾口天堑，激活跨湾超级客流走廊。", "ballastless_track");
+        AddEraHistory(2, 2013, ResearchEffect.Demand, "immersed_tunnel", "地月引力弹弓航道工程", 5, "深水引力弹弓航道与超长跨星海大桥将跨越红区天堑的附加惩罚降低至 +25%，激活跨湾客流走廊。", "ballastless_track");
         AddEraHistoryLoco(2, 15, "智能高速标准跃迁星车组标杆，极低气动阻力与高可靠冗余裕度领衔星域主干网。", LocoKey(14), "regen_braking");
         AddEraHistory(2, 2019, ResearchEffect.Station, "smart_hub_ato", "智慧登船台与 ATO 自动驾驶", 6, "全自动折返、精准停靠与星港内智慧导乘协同，显著放大综合枢纽日吞吐容量。", "immersed_tunnel", LocoKey(15));
         AddEraHistory(2, 2021, ResearchEffect.Transfer, "seamless_transfer", "四网融合一码无感换线接驳", 6, "星域主干航线、城际星轨与城市星轨安检互认、票制融通，消弭跨线换线接驳时间摩擦。", "smart_hub_ato");
@@ -699,8 +699,13 @@ public partial class DemoBootstrap
             else if (node.loco == 10 || node.loco == 13 || node.loco == 15) { diamonds += 60; Toast("跨时代旗舰飞车：钻石 +60"); }
         }
         historyJustUnlocked = key;
+        float previousTerrainScale = TerrainField.TerrainPenaltyScale;
+        float previousCrossBonus = TerrainField.HazardCrossPenaltyBonus;
+        bool previousCanCross = TerrainField.CanCrossHazard;
         SyncTerrainTechState();
         InvalidateAutoRouteCache();
+        if (previousTerrainScale != TerrainField.TerrainPenaltyScale || previousCrossBonus != TerrainField.HazardCrossPenaltyBonus || previousCanCross != TerrainField.CanCrossHazard)
+            foreach (var existingLine in lines) RecalculateLineTerrainPenalty(existingLine);
         TriggerHaptic(20);
         PlayTechSfx();
         SyncStoryProgression(true);

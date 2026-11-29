@@ -204,7 +204,8 @@ public static class TerrainField
 
         result.steepRatio = (float)steepHits / (steps + 1);
         result.hazardRatio = (float)hazardHits / (steps + 1);
-        float basePenalty = (result.steepRatio * 0.45f + result.climbSum * 0.25f) * TerrainPenaltyScale;
+        float climbRate = dist > 0.01f ? result.climbSum / (dist * 0.01f) : 0f;
+        float basePenalty = (result.steepRatio * 0.45f + climbRate * 0.25f) * TerrainPenaltyScale;
         float hazardBonus = result.crossedHazard ? Mathf.Max(0.35f, Mathf.Clamp01(result.hazardRatio * 3.5f)) * HazardCrossPenaltyBonus : 0f;
         result.penaltyRatio = basePenalty + hazardBonus;
     }

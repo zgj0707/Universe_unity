@@ -210,7 +210,7 @@ public partial class DemoBootstrap
             if (counted) continue;
             st.ashCountedFallenStations.Add(i);
             int rem = st.stationPop[i];
-            if (rem > 0) { st.missedPop += rem; st.stationPop[i] = 0; Toast($"{def.name} 已被沙暴封控，{rem} 名居民未能及时转运"); }
+            if (rem > 0) { st.missedPop += rem; st.stationPop[i] = 0; Toast($"{def.name} 已被沙暴阻断，{rem} 名居民未能及时转运"); }
         }
         RebuildSandboxStationVisuals();
     }

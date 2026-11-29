@@ -502,7 +502,7 @@ public partial class DemoBootstrap
             var part = flatPartPool[sol.partOff + k];
             float share = part.dist / sol.pathDistance;
             fareBase += serviceLines[part.line].fare * share;
-            speed += FleetTrait(serviceLines[part.line], 2) * share;
+            speed += LineEffectiveSpeedRatio(serviceLines[part.line]) * share;
         }
         // 票价基于起终点直达距离，绕远不能凭空增加星票款。
         float fare = fareBase + 0.0036f * directDistance;
@@ -575,7 +575,7 @@ public partial class DemoBootstrap
                 float distance = Mathf.Max(1f, EconomicSegmentDistance(a, b, region));
                 // 火星长途星际航道采用更高巡航时速（约 2.6 倍），避免因行星尺度的物理距离放大而被误扣成超高耗时流失
                 float cruiseMult = IsMarsRegion(region) ? 2.6f : 1f;
-                float travel = distance / (58f * cruiseMult * FleetTrait(line, 2)) + distance * 0.002f * (IsMarsRegion(region) ? 0.12f : 0.3f); int na = node[l, a], nb = node[l, b];
+                float travel = distance / (58f * cruiseMult * LineEffectiveSpeedRatio(line)) + distance * 0.002f * (IsMarsRegion(region) ? 0.12f : 0.3f); int na = node[l, a], nb = node[l, b];
                 string edgeKey = line.id + ":" + Mathf.Min(a, b) + ":" + Mathf.Max(a, b);
                 int forward = capacity.Count; capacity.Add(FleetCapacity(line)); sectionOwners.Add(l); sectionKeys.Add(edgeKey);
                 int reverse = capacity.Count; capacity.Add(FleetCapacity(line)); sectionOwners.Add(l); sectionKeys.Add(edgeKey);
@@ -1474,6 +1474,20 @@ public partial class DemoBootstrap
         float lenFactor = 1f + EconomicPathLength(line.st) / 1200f;
         return (line.trains * 10f + RunningTrains(line) * 45f) * lenFactor * FleetTrait(line, 0, false) * ResearchCostFactor(ResearchEffect.Vehicle) * skinMult * policyMult;
     }
+    float LineTerrainMaintFactor(Line line)
+    {
+        float p = line != null ? Mathf.Clamp(line.terrainPenaltyRatio, 0f, 3f) : 0f;
+        return 1f + p * 0.35f;
+    }
+    float LineTerrainSpeedFactor(Line line)
+    {
+        float p = line != null ? Mathf.Clamp(line.terrainPenaltyRatio, 0f, 3f) : 0f;
+        return 1f / (1f + p * 0.22f);
+    }
+    float LineEffectiveSpeedRatio(Line line)
+    {
+        return FleetTrait(line, 2) * LineTerrainSpeedFactor(line);
+    }
     float TrackMaintenance(Line line) {
         int cat = SkinCategory(GetLineSkin(line));
         float skinMult = cat == 2 ? 0.88f : cat == 1 ? 1.04f : 1f;
@@ -1483,7 +1497,7 @@ public partial class DemoBootstrap
         float baseTrack = 32f + len * 0.30f + stops * 8f;
         float longHaul = Mathf.Pow(Mathf.Max(0f, len - 250f), 1.38f) * 0.18f + Mathf.Max(0, stops - 4) * 35f;
         float networkScale = 1f + Mathf.Clamp(lines.Count - 2, 0, 20) * 0.03f;
-        return (baseTrack + longHaul) * networkScale * ResearchCostFactor(ResearchEffect.Track) * skinMult * policyMult;
+        return (baseTrack + longHaul) * networkScale * ResearchCostFactor(ResearchEffect.Track) * skinMult * policyMult * LineTerrainMaintFactor(line);
     }
     float TrafficRevenue(Line line, TrafficResult result)
     {

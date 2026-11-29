@@ -407,7 +407,7 @@ public partial class DemoBootstrap
     {
         var line = lines.Find(l => l.id == id);
         if (line == null) { OpenLinesScreen(); return; }
-        var pg = OpenPage(line.name, "沿线客流 · 运力配属 · 日盈亏总览", "PageArt/line_watercolor", "line_screen_" + line.id);
+        var pg = OpenPage(line.name, "沿线客流  运力配属  日盈亏总览", "PageArt/line_watercolor", "line_screen_" + line.id);
         AttachPageCurrencyBadge(false);
         pageBack = back ?? OpenLinesScreen;
         string pendingTag = pendingForecastMask != 0 ? " 测算中" : "";
@@ -426,7 +426,9 @@ public partial class DemoBootstrap
         bool basic = techDone.Contains("dispatch_basic"), peak = techDone.Contains("dispatch_peak");
         int opRows = peak ? 4 : 1;
 
-        float summaryH = 344f;
+        string pathText = UniquePathText(line.st).Replace(" \u00b7 ", " → ").Replace("\u00b7", " → ");
+        float pathHeight = Mathf.Max(42f, MeasureTextHeight(pathText, 23, 900f) + 12f);
+        float summaryH = 398f + pathHeight;
         float skinH = 84f;
         float fleetHeaderH = 92f;
         float fleetBodyH = lineScreenFleetExpanded
@@ -444,23 +446,41 @@ public partial class DemoBootstrap
         var summaryCard = Rect("LineSummaryCard", content, 0, y - summaryH, width, summaryH);
         Rounded(summaryCard, new Color(1, 1, 1, 0.94f)); SoftShadow(summaryCard);
         float peakRatio = LinePeakLoadRatio(line);
-        string loadTag = peakRatio >= 0.98f ? " · 峰段爆满 " + Mathf.RoundToInt(peakRatio * 100f) + "%"
-            : peakRatio >= 0.78f ? " · 峰段繁忙 " + Mathf.RoundToInt(peakRatio * 100f) + "%"
-            : " · 峰段负荷 " + Mathf.RoundToInt(peakRatio * 100f) + "%";
-        var fleetMeta = Txt(summaryCard.transform, "配属 " + line.trains + "/8 列 · 平均速度 " + Mathf.RoundToInt(FleetTrait(line, 2) * 100) + "% · " + FormatLineKm(line.st) + loadTag, 24, Ink, 24, summaryH - 58f, width - 48f, 40f, TextAnchor.MiddleLeft);
-        FitSingleLine(fleetMeta, 24);
+        int maintPct = Mathf.RoundToInt((LineTerrainMaintFactor(line) - 1f) * 100f);
         var forecast = ForecastFor(line);
-        var costMeta = Txt(summaryCard.transform, $"维护成本 -¥{Mathf.RoundToInt(forecast.vehicle + forecast.track)}（星舰 ¥{Mathf.RoundToInt(forecast.vehicle)} · 航线 ¥{Mathf.RoundToInt(forecast.track)}） · 税收成本 -¥{Mathf.RoundToInt(forecast.tax)}", 22, InkSoft, 24, summaryH - 100f, width - 48f, 34f, TextAnchor.MiddleLeft);
-        FitSingleLine(costMeta, 22);
-        Txt(summaryCard.transform, "沿线", 22, InkSoft, 24, summaryH - 142f, 120f, 32f, TextAnchor.MiddleLeft);
-        Txt(summaryCard.transform, UniquePathText(line.st), 23, Ink, 24, 18f, width - 48f, summaryH - 166f, TextAnchor.UpperLeft);
+        float gap = 10f, cardW = (width - 48f - 2f * gap) / 3f;
+        Action<int, int, string, string, Color> infoCard = (col, row, label, value, color) => {
+            var box = Rect("SummaryInfo", summaryCard.transform, 24f + col * (cardW + gap), summaryH - 132f - row * 90f, cardW, 80f);
+            Rounded(box, new Color(color.r, color.g, color.b, 0.10f));
+            Txt(box.transform, label, 19, InkSoft, 12, 44, cardW - 24, 27, TextAnchor.MiddleLeft);
+            var valueText = Txt(box.transform, value, 23, color, 12, 8, cardW - 24, 34, TextAnchor.MiddleLeft);
+            FitSingleLine(valueText, 23);
+        };
+        infoCard(0, 0, "配属", line.trains + " / 8 艘", Matcha);
+        infoCard(1, 0, "里程", FormatLineKm(line.st), Matcha);
+        infoCard(2, 0, "有效航速", Mathf.RoundToInt(LineEffectiveSpeedRatio(line) * 100f) + "%", Indigo);
+        bool hasTerrainPenalty = line.terrainPenaltyRatio > 0f;
+        Color terrainColor = !hasTerrainPenalty ? Matcha : line.terrainPenaltyRatio >= 0.5f ? Vermilion : Gold;
+        infoCard(0, 1, "地形惩罚", hasTerrainPenalty ? "+" + line.terrainPenaltyRatio.ToString("0.##%") : "平缓", terrainColor);
+        infoCard(1, 1, "维保倍率", "×" + LineTerrainMaintFactor(line).ToString("0.00") + "（+" + maintPct + "%）", terrainColor);
+        infoCard(2, 1, "峰段负荷", Mathf.RoundToInt(peakRatio * 100f) + "%", peakRatio >= 0.98f ? Vermilion : peakRatio >= 0.78f ? Gold : Matcha);
+        var help = Btn(summaryCard.transform, "TerrainHelp", "?", 24, width - 60f, summaryH - 46f, 36f, 36f, Paper2, () => HelpPopup("解锁科技树节点以降低维保和地形惩罚"));
+        help.image.sprite = spriteCircle; help.image.type = Image.Type.Simple;
+        TInk(help, Indigo);
+        Txt(summaryCard.transform, "维护成本  -¥" + Mathf.RoundToInt(forecast.vehicle + forecast.track), 23, Ink, 24, summaryH - 266f, width - 48f, 32f, TextAnchor.MiddleLeft);
+        Txt(summaryCard.transform, "星舰 ¥" + Mathf.RoundToInt(forecast.vehicle) + "    航线 ¥" + Mathf.RoundToInt(forecast.track), 20, InkSoft, 24, summaryH - 296f, width - 48f, 28f, TextAnchor.MiddleLeft);
+        Txt(summaryCard.transform, "税收成本  -¥" + Mathf.RoundToInt(forecast.tax), 23, Ink, 24, summaryH - 331f, width - 48f, 32f, TextAnchor.MiddleLeft);
+        Txt(summaryCard.transform, "沿线", 22, InkSoft, 24, summaryH - 370f, 120f, 32f, TextAnchor.MiddleLeft);
+        var pathLabel = Txt(summaryCard.transform, pathText, 23, Ink, 24, 18f, width - 48f, pathHeight, TextAnchor.UpperLeft);
+        pathLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+        pathLabel.verticalOverflow = VerticalWrapMode.Overflow;
         y -= summaryH + 18f;
 
         // 2. 航线涂装入口
         int curSkin = GetLineSkin(line);
         string skinBtnText = curSkin >= 0
-            ? "航线涂装 · " + LineSkinNames[curSkin] + "（" + SkinCategoryName(curSkin) + " · " + SkinPerkSummary(curSkin) + "）"
-            : "航线涂装 · 解锁外观与流派加成";
+            ? "航线涂装  " + LineSkinNames[curSkin] + "（" + SkinCategoryName(curSkin) + "  " + SkinPerkSummary(curSkin).Replace("\u00b7", " ") + "）"
+            : "航线涂装  解锁外观与流派加成";
         var colors = Btn(content, "LineSkins", skinBtnText, 24, 0, y - skinH, width, skinH, Paper2, () => OpenLineSkins(line)); TInk(colors, Ink);
         y -= skinH + 22f;
 
@@ -470,7 +490,7 @@ public partial class DemoBootstrap
         var fhBtn = fleetHdr.AddComponent<Button>(); fhBtn.targetGraphic = fleetHdr.GetComponent<Image>();
         fhBtn.onClick.AddListener(() => { lineScreenFleetExpanded = !lineScreenFleetExpanded; refreshSelf(); });
         Txt(fleetHdr.transform, "星舰配属", 28, Ink, 24, 42f, 360f, 40f, TextAnchor.MiddleLeft);
-        Txt(fleetHdr.transform, "已配属 " + line.trains + " / 8 艘 · 舰坞可用 " + idleGroups.Count + " 型", 22, InkSoft, 24, 10f, width - 160f, 32f, TextAnchor.MiddleLeft);
+        Txt(fleetHdr.transform, "已配属 " + line.trains + " / 8 艘  舰坞可用 " + idleGroups.Count + " 型", 22, InkSoft, 24, 10f, width - 160f, 32f, TextAnchor.MiddleLeft);
         Txt(fleetHdr.transform, lineScreenFleetExpanded ? "▴ 收起" : "▾ 展开", 24, Indigo, width - 156f, 22f, 132f, 48f, TextAnchor.MiddleRight);
         y -= fleetHeaderH;
 
@@ -498,7 +518,7 @@ public partial class DemoBootstrap
                 var item = group.first; int model = group.node;
                 var card = Rect("InlineAssigned" + model, content, 0, y - 134f, width, 134f); Rounded(card, CardBg);
                 var t = Txt(card.transform, LocoNames[model] + " ×" + group.count, 27, Ink, 22, 76f, width - 250f, 40f, TextAnchor.MiddleLeft); FitSingleLine(t, 27);
-                var s = Txt(card.transform, LineFleetVehicleStats(model), 21, InkSoft, 22, 22f, width - 250f, 38f, TextAnchor.MiddleLeft); FitSingleLine(s, 21);
+                var s = Txt(card.transform, LineFleetVehicleStats(model).Replace("\u00b7", " "), 21, InkSoft, 22, 22f, width - 250f, 38f, TextAnchor.MiddleLeft); FitSingleLine(s, 21);
                 var withdraw = Btn(card.transform, "Withdraw", "撤回", 23, width - 204f, 31f, 182f, 70f, Paper2, () => ChangeLineFleetVehicle(line, item, false, refreshSelf)); TInk(withdraw, Ink);
                 y -= 144f;
             }
@@ -510,15 +530,15 @@ public partial class DemoBootstrap
                 y -= 100f;
             }
             int prevEra = -1;
-            string[] eraNames = { "I代 · 核热推进", "II代 · 聚变磁轨", "III代 · 曲速流线" };
+            string[] eraNames = { "I代  核热推进", "II代  聚变磁轨", "III代  曲速流线" };
             foreach (var group in idleGroups)
             {
                 int era = LineFleetEra(group.node);
                 if (era != prevEra) { Txt(content, eraNames[era], 22, Indigo, 16, y - 36f, width - 32f, 34f, TextAnchor.MiddleLeft); y -= 46f; prevEra = era; }
                 var item = group.first;
                 var card = Rect("InlineIdle" + group.node, content, 0, y - 134f, width, 134f); Rounded(card, CardBg);
-                var t = Txt(card.transform, LocoNames[group.node] + " · 可用 " + group.count + " 艘", 26, Ink, 22, 76f, width - 250f, 40f, TextAnchor.MiddleLeft); FitSingleLine(t, 26);
-                var s = Txt(card.transform, LineFleetVehicleStats(group.node), 21, InkSoft, 22, 22f, width - 250f, 38f, TextAnchor.MiddleLeft); FitSingleLine(s, 21);
+                var t = Txt(card.transform, LocoNames[group.node] + "  可用 " + group.count + " 艘", 26, Ink, 22, 76f, width - 250f, 40f, TextAnchor.MiddleLeft); FitSingleLine(t, 26);
+                var s = Txt(card.transform, LineFleetVehicleStats(group.node).Replace("\u00b7", " "), 21, InkSoft, 22, 22f, width - 250f, 38f, TextAnchor.MiddleLeft); FitSingleLine(s, 21);
                 var assign = Btn(card.transform, "Assign", "调入本线", 23, width - 204f, 31f, 182f, 70f, Indigo, () => ChangeLineFleetVehicle(line, item, true, refreshSelf)); TInk(assign, Color.white);
                 y -= 144f;
             }
@@ -532,7 +552,7 @@ public partial class DemoBootstrap
         var ohBtn = opsHdr.AddComponent<Button>(); ohBtn.targetGraphic = opsHdr.GetComponent<Image>();
         ohBtn.onClick.AddListener(() => { lineScreenOpsExpanded = !lineScreenOpsExpanded; refreshSelf(); });
         Txt(opsHdr.transform, "票价与调度", 28, Ink, 24, 42f, 360f, 40f, TextAnchor.MiddleLeft);
-        Txt(opsHdr.transform, "起步票价 ¥" + line.fare.ToString("0.0") + " · 当前开航 " + RunningTrains(line) + " 列", 22, InkSoft, 24, 10f, width - 160f, 32f, TextAnchor.MiddleLeft);
+        Txt(opsHdr.transform, "起步票价 ¥" + line.fare.ToString("0.0") + "  当前开航 " + RunningTrains(line) + " 列", 22, InkSoft, 24, 10f, width - 160f, 32f, TextAnchor.MiddleLeft);
         Txt(opsHdr.transform, lineScreenOpsExpanded ? "▴ 收起" : "▾ 展开", 24, Indigo, width - 156f, 22f, 132f, 48f, TextAnchor.MiddleRight);
         y -= opsHeaderH;
 
@@ -541,12 +561,12 @@ public partial class DemoBootstrap
             y -= 16f;
             var fare = Rect("InlineFare", content, 0, y - 130f, width, 130f); Rounded(fare, new Color(1, 1, 1, 0.94f));
             Txt(fare.transform, "起步票价  ¥" + line.fare.ToString("0.0") + " / 人", 28, Ink, 22, 68f, 540f, 40f, TextAnchor.MiddleLeft);
-            Txt(fare.transform, techDone.Contains("fare_policy") ? "起步价叠加跨站里程费 · 星票款按 10:1 计入金币" : "研究「旅客星运票价制度」后可自主调价", 21, InkSoft, 22, 18f, 640f, 36f, TextAnchor.MiddleLeft);
+            Txt(fare.transform, techDone.Contains("fare_policy") ? "起步价叠加跨站里程费  星票款按 10:1 计入金币" : "研究「旅客星运票价制度」后可自主调价", 21, InkSoft, 22, 18f, 640f, 36f, TextAnchor.MiddleLeft);
             var fm = Btn(fare.transform, "FareMinus", "−", 32, width - 252f, 27f, 104f, 76f, Paper2, () => ChangeLineFare(line, -0.1f, refreshSelf)); TInk(fm, Ink);
             var fp = Btn(fare.transform, "FarePlus", "+", 32, width - 128f, 27f, 104f, 76f, Paper2, () => ChangeLineFare(line, 0.1f, refreshSelf)); TInk(fp, Ink);
             y -= 140f;
 
-            string schedHint = !basic ? "研究「星航星航时刻表」解锁统一调度" : !peak ? "统一调度已就绪；研究「分时航班计划」可分时段增减" : "分时调度 · 高峰与夜间独立起航";
+            string schedHint = !basic ? "研究「星航星航时刻表」解锁统一调度" : !peak ? "统一调度已就绪；研究「分时航班计划」可分时段增减" : "分时调度  高峰与夜间独立起航";
             Txt(content, schedHint, 22, InkSoft, 12, y - 34f, width - 24f, 34f, TextAnchor.MiddleLeft); y -= 44f;
             for (int i = 0; i < opRows; i++)
             {
@@ -563,7 +583,7 @@ public partial class DemoBootstrap
                     var sample = trafficSlots[sampleSlot];
                     float requested = sample != null && sample.linePeakDemand.TryGetValue(line, out var d) ? d : 0f;
                     float gross = sample != null ? TrafficRevenue(line, sample) : 0f;
-                    var rowSub = Txt(row.transform, "最高区段需求 " + Mathf.RoundToInt(requested) + " · 运力 " + Mathf.RoundToInt(LineCapacity(line)) + " · 收入 ¥" + Mathf.RoundToInt(gross), 21, InkSoft, 22, 12f, width - 290f, 34f, TextAnchor.MiddleLeft);
+                    var rowSub = Txt(row.transform, "最高区段需求 " + Mathf.RoundToInt(requested) + "  运力 " + Mathf.RoundToInt(LineCapacity(line)) + "  收入 ¥" + Mathf.RoundToInt(gross), 21, InkSoft, 22, 12f, width - 290f, 34f, TextAnchor.MiddleLeft);
                     FitSingleLine(rowSub, 21);
                 }
                 finally { dayClock = oldClock; }
@@ -1458,7 +1478,7 @@ public partial class DemoBootstrap
         pageBack = ReturnFromLineFleet;
         Txt(page.transform, line.name + " · 已配属 " + line.trains + " / 8 列", 32, Ink, 32, PgH - 258, 1000, 46, TextAnchor.MiddleLeft);
         string summary = "单向区段运力 " + Mathf.RoundToInt(FleetCapacity(line)) + " 人/日 · "
-            + Mathf.RoundToInt(3200f * FleetTrait(line, 2)) + " km/h · 日均能耗 ¥" + Mathf.RoundToInt(VehicleMaintenance(line));
+            + Mathf.RoundToInt(3200f * LineEffectiveSpeedRatio(line)) + " km/h · 日均能耗 ¥" + Mathf.RoundToInt(VehicleMaintenance(line));
         if (lineFleetSlot >= 0) summary = "补充至 " + lineFleetAmount + " 列后，自动回写" + (techDone.Contains("dispatch_peak") ? DispatchNames[lineFleetSlot] : "全天统一调度");
         var summaryText = Txt(page.transform, summary, 23, InkSoft, 32, PgH - 312, 1000, 40, TextAnchor.MiddleLeft); FitSingleLine(summaryText, 23);
         var assignedGroups = FleetGroupsByLine(line.id);

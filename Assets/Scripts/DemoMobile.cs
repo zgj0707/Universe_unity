@@ -504,6 +504,16 @@ public partial class DemoBootstrap
                     autoDispatchDaysLeft--;
                     if (autoDispatchDaysLeft <= 0) { autoDispatchDaysLeft = 0; hasForecastSignature = false; Toast("AI 智能调度特权已到期"); }
                 }
+                if (quickUpgradeRedDaysLeft > 0)
+                {
+                    quickUpgradeRedDaysLeft--;
+                    if (quickUpgradeRedDaysLeft <= 0) { quickUpgradeRedDaysLeft = 0; Toast("一键升级红色城市特权已到期"); }
+                }
+                if (quickBoostLinesDaysLeft > 0)
+                {
+                    quickBoostLinesDaysLeft--;
+                    if (quickBoostLinesDaysLeft <= 0) { quickBoostLinesDaysLeft = 0; Toast("一键高拥堵线路增班特权已到期"); }
+                }
                 if ((day - 1) % 7 == 0) AdvanceEconomyCycle();
                 else EnsureCompanyInitialized();
                 TickDailyTalents();
@@ -676,7 +686,7 @@ public partial class DemoBootstrap
             foreach (var line in lines) if (line.st.Contains(index)) connected.Add(line.name);
             string tag = stationDef.isSpecialB ? "禁区" : stationDef.isSpecialA ? (activeSandboxEventId == EventIdAshDome ? "避风港" : "换乘热点") : "区域 " + stationDef.tierOrKind;
             if (activeSandboxEventId == EventIdAshDome && !stationDef.isSpecialA && !stationDef.isSpecialB)
-                tag += "  " + (ashFallenStations.Contains(index) ? "已封控失联" : evtSt.stationPop[index] == 0 ? "已全部撤空" : $"待撤离人数：{evtSt.stationPop[index]} 人");
+                tag += "  " + (ashFallenStations.Contains(index) ? "已阻断失联" : evtSt.stationPop[index] == 0 ? "已全部撤空" : $"待撤离人数：{evtSt.stationPop[index]} 人");
             int cost = 2 + evtStation.level;
             Vector2 sandboxAnchor = root.InverseTransformPoint(mapRect.TransformPoint(Pos(index)));
             bool ash = activeSandboxEventId == EventIdAshDome;
@@ -691,7 +701,7 @@ public partial class DemoBootstrap
                     metrics = "避风港";
                 }
                 else if (stationDef.isSpecialB) metrics = "禁区无法转运";
-                else metrics = $"预计每小时转出：{Mathf.RoundToInt(GetAshStationHourlyOutflow(index))} 人\n距离沙暴封控：约 {Mathf.CeilToInt(GetAshStationUrgencyHours(index))} 小时";
+                else metrics = $"预计每小时转出：{Mathf.RoundToInt(GetAshStationHourlyOutflow(index))} 人\n距离沙暴阻断：约 {Mathf.CeilToInt(GetAshStationUrgencyHours(index))} 小时";
                 var metricText = Txt(panel.transform, metrics, 21, InkSoft, 28, 315, 492, 72, TextAnchor.MiddleLeft);
                 metricText.lineSpacing = 1.08f; metricText.verticalOverflow = VerticalWrapMode.Truncate;
             }

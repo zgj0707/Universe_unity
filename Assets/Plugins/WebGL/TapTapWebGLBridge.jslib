@@ -1,4 +1,5 @@
 mergeInto(LibraryManager.library, {
+  TapTapJS_IsAvailable__deps: ['$IDBFS'],
   TapTapJS_IsAvailable: function () {
     if (typeof window === "undefined") return 0;
     var hasAd = (window.TapAdManager && typeof window.tap !== "undefined" && typeof window.tap.createRewardedVideoAd === "function") ||
@@ -27,7 +28,9 @@ mergeInto(LibraryManager.library, {
         errorCode: String(errorCode || ""),
         message: String(message || "")
       });
-      if (typeof SendMessage === "function") {
+      if (typeof window !== "undefined" && window.unityInstance && typeof window.unityInstance.SendMessage === "function") {
+        window.unityInstance.SendMessage("TapTapSdkBridgeHost", "OnJsAdCallback", payload);
+      } else if (typeof SendMessage === "function") {
         SendMessage("TapTapSdkBridgeHost", "OnJsAdCallback", payload);
       }
     }
@@ -36,6 +39,27 @@ mergeInto(LibraryManager.library, {
       if (typeof window === "undefined") return null;
       if (window.TapAdManager && typeof window.tap !== "undefined" && typeof window.tap.createRewardedVideoAd === "function") {
         return function (opts) { return window.TapAdManager.showRewardedVideo(opts); };
+      }
+      if (window.tap && typeof window.tap.createRewardedVideoAd === "function") {
+        return function (opts) {
+          var ad = window.tap.createRewardedVideoAd({ adUnitId: "1054324" });
+          var retrying = false;
+          ad.onError(function (err) {
+            if (retrying) return;
+            if (opts && opts.onError) opts.onError({ code: (err && err.errCode) || "AD_ERROR", message: (err && err.errMsg) || "广告加载失败" });
+          });
+          ad.onClose(function (res) {
+            retrying = false;
+            if (opts && opts.onSuccess) opts.onSuccess(res && res.isEnded ? { success: true, message: "ok" } : { success: false, message: "embed manual close" });
+          });
+          ad.show().catch(function () {
+            retrying = true;
+            return ad.load().then(function () { return ad.show(); }).catch(function (e) {
+              retrying = false;
+              if (opts && opts.onError) opts.onError({ code: (e && e.errCode) || "RETRY_FAILED", message: (e && e.errMsg) || "赞助短片暂无填充" });
+            });
+          });
+        };
       }
       if (typeof window.ShowRewardVideoAd === "function") return window.ShowRewardVideoAd;
       if (window.tap && typeof window.tap.showRewardVideoAd === "function") {

@@ -29,7 +29,7 @@ public partial class DemoBootstrap
             {
                 id = "月之亮面", displayTitle = "月之亮面", spacedTitle = "月之亮面", planet = "Moon",
                 texResource = "MapArt/moon_nearside", cardBgResource = "PageArt/region_moon_near_bg",
-                titleMaskResource = "PageArt/region_title_moon_near", bgmResource = "Audio/bgm_moon_near", prevRegion = "",
+                titleMaskResource = "PageArt/region_title_moon_near", bgmResource = "Audio/Between_the_Bow_and_Breath", prevRegion = "",
                 lonMin = -35f, lonMax = 35f, latMin = -62f, latMax = 62f,
                 canvasWidthScale = 1f, canvasOffsetX = 0f,
                 minZoom = 1f, maxZoom = 6f, initZoom = 1f, kmPerPx = 2.00f, economicScale = 0.4f,
@@ -45,7 +45,7 @@ public partial class DemoBootstrap
             {
                 id = "月背", displayTitle = "月背", spacedTitle = "月 背", planet = "Moon",
                 texResource = "MapArt/moon_farside", cardBgResource = "PageArt/region_moon_far_bg",
-                titleMaskResource = "PageArt/region_title_moon_far", bgmResource = "Audio/bgm_moon_far", prevRegion = "月之亮面",
+                titleMaskResource = "PageArt/region_title_moon_far", bgmResource = "Audio/bgm_silver_courtyard", prevRegion = "月之亮面",
                 lonMin = 145f, lonMax = 215f, latMin = -62f, latMax = 62f,
                 canvasWidthScale = 1f, canvasOffsetX = 0f,
                 minZoom = 1f, maxZoom = 6f, initZoom = 1f, kmPerPx = 2.00f, economicScale = 0.4f,
@@ -61,7 +61,7 @@ public partial class DemoBootstrap
             {
                 id = "火星·西半球", displayTitle = "火星·西半球", spacedTitle = "西 半 球", planet = "Mars",
                 texResource = "MapArt/mars_west", cardBgResource = "PageArt/region_mars_west",
-                titleMaskResource = "PageArt/region_title_mars_west", bgmResource = "Audio/bgm_mars", prevRegion = "月背",
+                titleMaskResource = "PageArt/region_title_mars_west", bgmResource = "Audio/bgm_celestial_voyage", prevRegion = "月背",
                 lonMin = -186f, lonMax = 6f, latMin = -68f, latMax = 68f,
                 canvasWidthScale = 2.40f, canvasOffsetX = -0.70f,
                 minZoom = 0.85f, maxZoom = 12f, initZoom = 0.96f, kmPerPx = 4.60f, economicScale = 0.92f,
@@ -86,7 +86,7 @@ public partial class DemoBootstrap
             {
                 id = "火星·东半球", displayTitle = "火星·东半球", spacedTitle = "东 半 球", planet = "Mars",
                 texResource = "MapArt/mars_east", cardBgResource = "PageArt/region_mars_east",
-                titleMaskResource = "PageArt/region_title_mars_east", bgmResource = "Audio/bgm_mars", prevRegion = "火星·西半球",
+                titleMaskResource = "PageArt/region_title_mars_east", bgmResource = "Audio/bgm_celestial_voyage", prevRegion = "火星·西半球",
                 lonMin = -6f, lonMax = 186f, latMin = -68f, latMax = 68f,
                 canvasWidthScale = 2.40f, canvasOffsetX = -0.70f,
                 minZoom = 0.85f, maxZoom = 12f, initZoom = 0.96f, kmPerPx = 4.60f, economicScale = 0.92f,

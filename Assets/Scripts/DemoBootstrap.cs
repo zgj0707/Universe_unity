@@ -183,6 +183,8 @@ public partial class DemoBootstrap : MonoBehaviour
     int nextEconomyCycle = 1;
     int turboDaysLeft = 0;
     int autoDispatchDaysLeft = 0;
+    int quickUpgradeRedDaysLeft = 0;
+    int quickBoostLinesDaysLeft = 0;
     int lastAwardDay = 0;
     int companyTab = 0;
     int nextContractId = 1;
@@ -308,7 +310,7 @@ public partial class DemoBootstrap : MonoBehaviour
         AddMoonNear("阿里亚德港", 17.3f, 6.5f);
         AddMoonNear("澄海枢纽", 17.5f, 26.0f);
         AddMoonNear("阿波罗11湾", 23.5f, 0.7f);
-        AddMoonNear("马斯克林湾", 30.1f, 2.2f);
+        AddMoonNear("静海东湾", 30.1f, 2.2f);
         AddMoonNear("危海西港", 34.0f, 16.1f);
         AddMoonNear("酒海前哨", 32.0f, -15.2f);
         AddMoonNear("皮科洛米尼", 32.2f, -29.7f);
@@ -3244,7 +3246,7 @@ public partial class DemoBootstrap : MonoBehaviour
             float total = lv.cachedTotalLength;
             var sandboxLine = IsInEventSandbox() ? FindSandboxLine(line) : null;
             var sandboxVehicle = sandboxLine != null ? GetSandboxVehicleDef(activeSandboxEventId, sandboxLine.vehicleKey) : null;
-            lv.t += IsInEventSandbox() ? dt * 252f * (sandboxVehicle != null ? sandboxVehicle.speedMult : 1f) / total : dt * 58f * FleetTrait(line, 2) / total;
+            lv.t += IsInEventSandbox() ? dt * 252f * (sandboxVehicle != null ? sandboxVehicle.speedMult : 1f) / total : dt * 58f * LineEffectiveSpeedRatio(line) / total;
             bool loop = IsLoop(line.st);
             float period = loop ? 1f : 2f;
             lv.t = Mathf.Repeat(lv.t, period);
@@ -3740,81 +3742,113 @@ public partial class DemoBootstrap : MonoBehaviour
         t.raycastTarget = false;
     }
 
+    void ExecuteQuickUpgradeRedStations()
+    {
+        var targets = CollectRedCapacityStationsInRegion();
+        if (targets.Count == 0) { Toast("当前暂无需要升级的红色容量城市"); return; }
+        for (int i = 0; i < targets.Count; i++)
+            stations[targets[i]].level = Mathf.Min(10, stations[targets[i]].level + 1);
+        RefreshStationDots();
+        MarkRingsDirty();
+        RecalcIncome();
+        RefreshHUD();
+        SaveGame();
+        ShowForecastDelayToast();
+    }
+
+    void ExecuteQuickBoostCongestedLines()
+    {
+        var targets = CollectBoostableCongestedLinesInRegion();
+        if (targets.Count == 0) { Toast("暂无可增班的高拥堵线路"); return; }
+        int slot = DispatchSlot();
+        bool hasPeak = techDone.Contains("dispatch_peak");
+        for (int i = 0; i < targets.Count; i++)
+        {
+            var l = targets[i];
+            if (!hasPeak)
+            {
+                for (int s = 0; s < l.dispatch.Length; s++) l.dispatch[s] = l.trains;
+            }
+            else
+            {
+                l.dispatch[slot] = l.trains;
+            }
+        }
+        RecalcIncome();
+        RefreshHUD();
+        SaveGame();
+        ShowForecastDelayToast();
+    }
+
     void OpenQuickUpgradeBubble()
     {
         CloseLineBubble();
         var redStations = CollectRedCapacityStationsInRegion();
         var hotLines = CollectBoostableCongestedLinesInRegion();
+        bool hasRedPriv = quickUpgradeRedDaysLeft > 0;
+        bool hasHotPriv = quickBoostLinesDaysLeft > 0;
 
         var p = OpenBubble("一键升级", 420f, 760f, new Vector2(W * 0.5f, H * 0.5f), "quick_upgrade");
 
-        // 功能 1：一键升级红色容量城市（AD）
+        // 功能 1：一键升级红色容量城市（观看一次广告后 4 游戏日内无限次免费）
         var card1 = Rect("UpgradeRedCard", p.transform, 28f, 206f, 704f, 124f);
         Rounded(card1, Paper2);
-        Txt(card1.transform, "一键升级红色容量城市", 26, Ink, 20f, 66f, 430f, 40f, TextAnchor.MiddleLeft);
-        string sub1 = redStations.Count > 0 ? $"当前区域 {redStations.Count} 座红色爆满城市可免费升 1 级" : "当前区域暂无红色容量爆满城市";
-        Txt(card1.transform, sub1, 20, InkSoft, 20f, 18f, 450f, 36f, TextAnchor.MiddleLeft);
-        var btn1 = Btn(card1.transform, "BtnUpgradeRed", redStations.Count > 0 ? "立即升级" : "暂无目标", 23, 494f, 24f, 190f, 76f,
-            redStations.Count > 0 ? Vermilion : new Color(0.75f, 0.72f, 0.68f), () =>
+        Txt(card1.transform, hasRedPriv ? $"一键升级红色容量城市（剩 {quickUpgradeRedDaysLeft} 日无限）" : "一键升级红色容量城市（4日无限）", 25, Ink, 20f, 66f, 460f, 40f, TextAnchor.MiddleLeft);
+        string sub1 = redStations.Count > 0
+            ? (hasRedPriv ? $"当前 {redStations.Count} 座红色爆满城市 · 4日内无限次免费升级" : $"当前 {redStations.Count} 座红色爆满城市 · 看片激活4日无限次")
+            : (hasRedPriv ? $"特权生效中（剩 {quickUpgradeRedDaysLeft} 日）· 暂无红色爆满城市" : "当前区域暂无红色容量爆满城市");
+        Txt(card1.transform, sub1, 19, InkSoft, 20f, 18f, 460f, 36f, TextAnchor.MiddleLeft);
+        var btn1 = Btn(card1.transform, "BtnUpgradeRed",
+            redStations.Count > 0 ? (hasRedPriv ? "免费升级" : "看片解锁4日") : "暂无目标",
+            22, 494f, 24f, 190f, 76f,
+            redStations.Count > 0 ? (hasRedPriv ? Matcha : Vermilion) : new Color(0.75f, 0.72f, 0.68f), () =>
             {
                 if (redStations.Count == 0) { Toast("当前区域暂无可升级的红色容量城市"); return; }
                 ClosePanel(true);
-                RequestTapTapRewardedAd("quick_upgrade_red_stations", "一键升级红色容量城市", () =>
+                if (quickUpgradeRedDaysLeft > 0)
                 {
-                    var targets = CollectRedCapacityStationsInRegion();
-                    if (targets.Count == 0) { Toast("当前暂无需要升级的红色容量城市"); return; }
-                    for (int i = 0; i < targets.Count; i++)
-                    {
-                        stations[targets[i]].level = Mathf.Min(10, stations[targets[i]].level + 1);
-                    }
-                    RefreshStationDots();
-                    MarkRingsDirty();
-                    RecalcIncome();
-                    RefreshHUD();
-                    SaveGame();
-                    ShowForecastDelayToast();
+                    ExecuteQuickUpgradeRedStations();
+                    return;
+                }
+                RequestTapTapRewardedAd("quick_upgrade_red_stations_" + day, "一键升级红色城市（4游戏日无限次）", () =>
+                {
+                    quickUpgradeRedDaysLeft = 4;
+                    ExecuteQuickUpgradeRedStations();
+                    Toast("已激活「一键升级红色城市」4 游戏日无限次！");
                 });
             });
         TInk(btn1, Color.white);
-        AttachAdBadge(card1.transform, 622f, 88f);
+        if (!hasRedPriv) AttachAdBadge(card1.transform, 622f, 88f);
 
-        // 功能 2：一键为高拥堵线路增班（不调度飞车）（AD）
+        // 功能 2：一键为高拥堵线路增班（不调度飞车）（观看一次广告后 4 游戏日内无限次免费）
         var card2 = Rect("BoostHotLineCard", p.transform, 28f, 58f, 704f, 124f);
         Rounded(card2, Paper2);
-        Txt(card2.transform, "一键高拥堵线路增班", 26, Ink, 20f, 66f, 430f, 40f, TextAnchor.MiddleLeft);
-        string sub2 = hotLines.Count > 0 ? $"当前 {hotLines.Count} 条高拥堵线路有空闲配车可增班" : "暂无可增班的高拥堵线路（不调度飞车）";
-        Txt(card2.transform, sub2, 20, InkSoft, 20f, 18f, 450f, 36f, TextAnchor.MiddleLeft);
-        var btn2 = Btn(card2.transform, "BtnBoostHot", hotLines.Count > 0 ? "立即增班" : "暂无目标", 23, 494f, 24f, 190f, 76f,
-            hotLines.Count > 0 ? Indigo : new Color(0.75f, 0.72f, 0.68f), () =>
+        Txt(card2.transform, hasHotPriv ? $"一键高拥堵线路增班（剩 {quickBoostLinesDaysLeft} 日无限）" : "一键高拥堵线路增班（4日无限）", 25, Ink, 20f, 66f, 460f, 40f, TextAnchor.MiddleLeft);
+        string sub2 = hotLines.Count > 0
+            ? (hasHotPriv ? $"当前 {hotLines.Count} 条高拥堵线路 · 4日内无限次免费增班" : $"当前 {hotLines.Count} 条高拥堵线路 · 看片激活4日无限次")
+            : (hasHotPriv ? $"特权生效中（剩 {quickBoostLinesDaysLeft} 日）· 暂无可增班拥堵线" : "暂无可增班的高拥堵线路（不调度飞车）");
+        Txt(card2.transform, sub2, 19, InkSoft, 20f, 18f, 460f, 36f, TextAnchor.MiddleLeft);
+        var btn2 = Btn(card2.transform, "BtnBoostHot",
+            hotLines.Count > 0 ? (hasHotPriv ? "免费增班" : "看片解锁4日") : "暂无目标",
+            22, 494f, 24f, 190f, 76f,
+            hotLines.Count > 0 ? (hasHotPriv ? Matcha : Indigo) : new Color(0.75f, 0.72f, 0.68f), () =>
             {
                 if (hotLines.Count == 0) { Toast("暂无可增班的高拥堵线路（不调度飞车）"); return; }
                 ClosePanel(true);
-                RequestTapTapRewardedAd("quick_boost_congested_lines", "一键高拥堵线路增班", () =>
+                if (quickBoostLinesDaysLeft > 0)
                 {
-                    var targets = CollectBoostableCongestedLinesInRegion();
-                    if (targets.Count == 0) { Toast("暂无可增班的高拥堵线路"); return; }
-                    int slot = DispatchSlot();
-                    bool hasPeak = techDone.Contains("dispatch_peak");
-                    for (int i = 0; i < targets.Count; i++)
-                    {
-                        var l = targets[i];
-                        if (!hasPeak)
-                        {
-                            for (int s = 0; s < l.dispatch.Length; s++) l.dispatch[s] = l.trains;
-                        }
-                        else
-                        {
-                            l.dispatch[slot] = l.trains;
-                        }
-                    }
-                    RecalcIncome();
-                    RefreshHUD();
-                    SaveGame();
-                    ShowForecastDelayToast();
+                    ExecuteQuickBoostCongestedLines();
+                    return;
+                }
+                RequestTapTapRewardedAd("quick_boost_congested_lines_" + day, "一键高拥堵线路增班（4游戏日无限次）", () =>
+                {
+                    quickBoostLinesDaysLeft = 4;
+                    ExecuteQuickBoostCongestedLines();
+                    Toast("已激活「一键高拥堵线路增班」4 游戏日无限次！");
                 });
             });
         TInk(btn2, Color.white);
-        AttachAdBadge(card2.transform, 622f, 88f);
+        if (!hasHotPriv) AttachAdBadge(card2.transform, 622f, 88f);
     }
 
     GameObject Rect(string name, Transform parent, float x, float y, float w, float h)

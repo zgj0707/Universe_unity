@@ -801,7 +801,7 @@ public partial class DemoBootstrap
         new SandboxStoryChapter { eventId = EventIdAshDome, chapterIndex = 1, title = "第一章  风起老城", body = "调度员：严工，七天之内沙暴就要压过运河了，手里却只有两辆老救援车。\n严清禾：两万多街坊全指着这几条街，再难也得先把第一批人送出去。\n调度员：可运力和时间摆在这儿，根本顾不过来那么远……\n严清禾：先别算总数，能拉走一个是一个。我去通知街口，你画线。", logQuote = "严清禾：明知救不完，第一班车也必须准点发出去。" },
         new SandboxStoryChapter { eventId = EventIdAshDome, chapterIndex = 2, title = "第二章  尘雾初班", body = "调度员：第一批人进避风港了，可外圈还有好几座站台黑着灯。\n严清禾：人手不够的时候，只能先保住离港口近、人又最密的街区。\n调度员：那西边那些来不及接上的站台怎么办？\n严清禾：把路况和缺口记在图谱上……别停手，下一班车已经进站了。", logQuote = "严清禾：每一张送到港里的车票，都在替后来者攒下火种。" },
         new SandboxStoryChapter { eventId = EventIdAshDome, chapterIndex = 3, title = "第三章  断桥取舍", body = "老陈：东堤高架风压太猛，旧车顶着风走一趟要多耗一半工夫。\n调度员：那就缩线跑短途接力，或者换进更快的救援车。\n严清禾：别把车耗死在远路上，算清每小时能拉走多少人。\n老陈：明白，我把车轴再紧一紧，争取多抢回几趟。", logQuote = "老陈：车少的时候，跑对一条近道比硬撑十里更有用。" },
-        new SandboxStoryChapter { eventId = EventIdAshDome, chapterIndex = 4, title = "第四章  守闸抢时", body = "调度员：严工，外环封控比预想的快，很多站台撑不到天亮了！\n严清禾：我带人去顶住西堤水闸，至少能替你们多拖出半天窗口。\n老陈：就剩两把扳手，我也跟着下井。\n严清禾：外面的线路交给你了，能多撤空一座是一座。", logQuote = "严清禾：抢出来的不是时间，是站台上多出来的几十条退路。" },
+        new SandboxStoryChapter { eventId = EventIdAshDome, chapterIndex = 4, title = "第四章  守闸抢时", body = "调度员：严工，外环沙暴阻断比预想的快，很多站台撑不到天亮了！\n严清禾：我带人去顶住西堤水闸，至少能替你们多拖出半天窗口。\n老陈：就剩两把扳手，我也跟着下井。\n严清禾：外面的线路交给你了，能多撤空一座是一座。", logQuote = "严清禾：抢出来的不是时间，是站台上多出来的几十条退路。" },
         new SandboxStoryChapter { eventId = EventIdAshDome, chapterIndex = 5, title = "第五章  风沙逼近", body = "调度员：已经有站台彻底失联了，剩下的街坊全挤在中心几条街。\n严清禾：别回头看灰掉的站名，把有限的车全压到还亮着的线路上。\n站务员：有位老人把家里的旧怀表塞给我，说让后来的车队拿去换零件。\n严清禾：收好吧，我们不会让这趟车白跑的。", logQuote = "站务员：站台越来越静，只有车灯还一遍遍往返。" },
         new SandboxStoryChapter { eventId = EventIdAshDome, chapterIndex = 6, title = "第六章  末班号角", body = "调度员：今晚二十点之后，最后两天的末班紧急通道就彻底打开了。\n严清禾：所有备用车全放出去，能拼进避风港一批是一批。\n老陈：车厢超载警示一直在响，还跑吗？\n严清禾：跑！把门锁死，天亮前能冲过去多少算多少。", logQuote = "调度员：第 6、7 日 20:00 起进入末班冲刺，全线转运效率与支援翻倍。" },
         new SandboxStoryChapter { eventId = EventIdAshDome, chapterIndex = 7, title = "终章  风止港门", body = "调度员：……严工，最后一批车到港了。全城站台，全部清零。\n老陈：奇怪，沙幕怎么停在防风墙外面不动了？表针终于走过七点整了。\n严清禾：因为这一次，我们把所有人都带出来了，再也不用回到清晨六点。\n调度员：嗯，这一次，天终于亮了。", logQuote = "严清禾：一轮又一轮攒下的火种，终于把整座老城带进了晨曦。" },
@@ -889,7 +889,7 @@ public partial class DemoBootstrap
             title = $"第 {cycle} 轮  火种未熄";
             lines = new[] {
                 new SandboxDialogueLine("调度员", "茶还是温的。严工，这次车队比上一轮更齐整了。"),
-                new SandboxDialogueLine("严清禾", "老规矩，盯紧每座站台的剩余人数和封控倒计时，别让任何一辆车空转在死线上。"),
+                new SandboxDialogueLine("严清禾", "老规矩，盯紧每座站台的剩余人数和闭港倒计时，别让任何一辆车空转在死线上。"),
                 new SandboxDialogueLine("调度员", "明白。一轮一轮把防线往外推，直到把老城最后一个街坊也送进避风港！", $"当前可用救援车 {GetAshTotalVehiclePool(st)} 辆  全员撤空即可破局")
             };
         }
