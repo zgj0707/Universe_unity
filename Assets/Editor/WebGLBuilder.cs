@@ -94,6 +94,10 @@ public static class WebGLBuilder
         {
             string outDir = Path.GetFullPath("Build/WebGL");
             Directory.CreateDirectory(outDir);
+            string prevArgs = PlayerSettings.WebGL.emscriptenArgs ?? "";
+            if (!prevArgs.Contains("-lidbfs.js"))
+                PlayerSettings.WebGL.emscriptenArgs = string.IsNullOrWhiteSpace(prevArgs) ? "-lidbfs.js" : (prevArgs + " -lidbfs.js");
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Low);
             var opts = new BuildPlayerOptions
             {
                 scenes = Scenes,
@@ -106,7 +110,17 @@ public static class WebGLBuilder
             {
                 throw new Exception("WebGL build failed: " + report.summary.result + " errors=" + report.summary.totalErrors);
             }
+            ApplyCustomWebGLTemplate(outDir);
         });
+    }
+
+    static void ApplyCustomWebGLTemplate(string outDir)
+    {
+        string templatePath = Path.GetFullPath("Assets/Editor/WebGLTemplate.html");
+        if (File.Exists(templatePath))
+        {
+            File.Copy(templatePath, Path.Combine(outDir, "index.html"), true);
+        }
     }
 
     public static void BuildTrailerWebGL()

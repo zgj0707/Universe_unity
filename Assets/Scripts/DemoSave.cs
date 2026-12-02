@@ -96,7 +96,7 @@ public partial class DemoBootstrap
         public List<int> trialThemes = new List<int>(); public List<long> trialEnds = new List<long>();
         public string companyName = "深空轨社";
         public int companySeal, companyPolicy, bondDaysLeft, lastPolicyDay = -1, lastAdSubsidyDay = -1, dailyTaskClaimedDay = -1;
-        public int bondPrincipal, bondDailyDue, bondsRepaid, consultantId = -1, consultantDaysLeft, economyCycle, nextEconomyCycle = 1, turboDaysLeft, autoDispatchDaysLeft, lastAwardDay;
+        public int bondPrincipal, bondDailyDue, bondsRepaid, consultantId = -1, consultantDaysLeft, economyCycle, nextEconomyCycle = 1, turboDaysLeft, autoDispatchDaysLeft, quickUpgradeRedDaysLeft, quickBoostLinesDaysLeft, lastAwardDay;
         public bool bondSubsidized;
         public List<int> boardPartners = new List<int>();
         public List<MunicipalContract> contracts = new List<MunicipalContract>();
@@ -121,7 +121,11 @@ public partial class DemoBootstrap
     bool saveReady, saveBlocked; float autosaveTimer;
     string StationSaveKey(Station station) { return station.region + ":" + station.name; }
     string ScenerySaveKey(Scenery scenery) { return scenery.region + ":" + scenery.name; }
-    static readonly Dictionary<string, string> LegacyPlaceNames = new Dictionary<string, string> { };
+    static readonly Dictionary<string, string> LegacyPlaceNames = new Dictionary<string, string>
+    {
+        { "马斯克林湾", "静海东湾" },
+        { "月之亮面:马斯克林湾", "月之亮面:静海东湾" }
+    };
     static string NormalizePlaceName(string value)
     {
         return value != null && LegacyPlaceNames.TryGetValue(value, out var current) ? current : value;
@@ -335,6 +339,8 @@ public partial class DemoBootstrap
         nextEconomyCycle = Mathf.Clamp(data.nextEconomyCycle, 0, EconomyCycleNames.Length - 1);
         turboDaysLeft = Mathf.Max(0, data.turboDaysLeft);
         autoDispatchDaysLeft = Mathf.Max(0, data.autoDispatchDaysLeft);
+        quickUpgradeRedDaysLeft = Mathf.Max(0, data.quickUpgradeRedDaysLeft);
+        quickBoostLinesDaysLeft = Mathf.Max(0, data.quickBoostLinesDaysLeft);
         lastAwardDay = Mathf.Max(0, data.lastAwardDay);
         boardPartners.Clear();
         if (data.boardPartners != null) foreach (int pid in data.boardPartners) if (pid >= 0 && pid < 6 && !boardPartners.Contains(pid)) boardPartners.Add(pid);
@@ -382,7 +388,7 @@ public partial class DemoBootstrap
     }
     SaveData CaptureSaveData()
     {
-        var data=new SaveData { coins=coins, diamonds=diamonds, rp=rp, day=day, clock=dayClock, researchClock=researchClock, speed=timeSpeed, nextId=nextLineId, dailyBaseline=dailyStationBaseline, moonFar=moonFarUnlocked, marsWest=marsWestUnlocked, loan=loanOutstanding, music=musicEnabled, region=currentRegion, theme=(previewRestoreTheme >= 0 ? previewRestoreTheme : currentTheme), companyName=companyName, companySeal=companySeal, companyPolicy=companyPolicy, bondDaysLeft=bondDaysLeft, bondPrincipal=bondPrincipal, bondDailyDue=bondDailyDue, bondsRepaid=bondsRepaid, bondSubsidized=bondSubsidized, consultantId=consultantId, consultantDaysLeft=consultantDaysLeft, economyCycle=economyCycle, nextEconomyCycle=nextEconomyCycle, turboDaysLeft=turboDaysLeft, autoDispatchDaysLeft=autoDispatchDaysLeft, lastAwardDay=lastAwardDay, lastPolicyDay=lastPolicyDay, lastAdSubsidyDay=lastAdSubsidyDay, dailyTaskClaimedDay=dailyTaskClaimedDay, storyStage=storyStage, tutorialSkipped=tutorialSkipped, nextTalentId=nextTalentId, lastTalentRefreshDay=lastTalentRefreshDay, lastReadNoticeDay=lastReadNoticeDay, readPatchNoteVersion=readPatchNoteVersion, retiredVehiclesCount=retiredVehiclesCount, lastDisplayedSolarTerm=lastDisplayedSolarTerm, nextContractId=nextContractId, hasYesterdayReport=(hasYesterdayReport && yesterdayReport != null), yesterdayReport=(hasYesterdayReport && yesterdayReport != null ? CopyDailyReport(yesterdayReport) : null) };
+        var data=new SaveData { coins=coins, diamonds=diamonds, rp=rp, day=day, clock=dayClock, researchClock=researchClock, speed=timeSpeed, nextId=nextLineId, dailyBaseline=dailyStationBaseline, moonFar=moonFarUnlocked, marsWest=marsWestUnlocked, loan=loanOutstanding, music=musicEnabled, region=currentRegion, theme=(previewRestoreTheme >= 0 ? previewRestoreTheme : currentTheme), companyName=companyName, companySeal=companySeal, companyPolicy=companyPolicy, bondDaysLeft=bondDaysLeft, bondPrincipal=bondPrincipal, bondDailyDue=bondDailyDue, bondsRepaid=bondsRepaid, bondSubsidized=bondSubsidized, consultantId=consultantId, consultantDaysLeft=consultantDaysLeft, economyCycle=economyCycle, nextEconomyCycle=nextEconomyCycle, turboDaysLeft=turboDaysLeft, autoDispatchDaysLeft=autoDispatchDaysLeft, quickUpgradeRedDaysLeft=quickUpgradeRedDaysLeft, quickBoostLinesDaysLeft=quickBoostLinesDaysLeft, lastAwardDay=lastAwardDay, lastPolicyDay=lastPolicyDay, lastAdSubsidyDay=lastAdSubsidyDay, dailyTaskClaimedDay=dailyTaskClaimedDay, storyStage=storyStage, tutorialSkipped=tutorialSkipped, nextTalentId=nextTalentId, lastTalentRefreshDay=lastTalentRefreshDay, lastReadNoticeDay=lastReadNoticeDay, readPatchNoteVersion=readPatchNoteVersion, retiredVehiclesCount=retiredVehiclesCount, lastDisplayedSolarTerm=lastDisplayedSolarTerm, nextContractId=nextContractId, hasYesterdayReport=(hasYesterdayReport && yesterdayReport != null), yesterdayReport=(hasYesterdayReport && yesterdayReport != null ? CopyDailyReport(yesterdayReport) : null) };
         foreach (var kv in frozenTraffic)
         {
             if (kv.Key == null || kv.Value == null) continue;

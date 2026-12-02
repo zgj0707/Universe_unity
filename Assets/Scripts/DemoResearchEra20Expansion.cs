@@ -33,7 +33,7 @@ public partial class DemoBootstrap
         AddEraHistory(1, 1911, ResearchEffect.Station, "era20_platform_height", "高登船台", 2, "抬高登船台面便于旅客上下车，缩短停站作业时间。", "era20_union_station");
         AddEraHistory(1, 1912, ResearchEffect.Capacity, "era20_booster_engine", "助推器助力装置", 3, "在从动轮加装小型助推器，改善起动与坡道牵引能力。", "era20_mikado_axle");
         AddEraHistory(1, 1913, ResearchEffect.Capacity, "era20_mallet_articulated", "双节铰接飞车", 4, "前后车架铰接以适应急曲线，同时提升重载牵引功率。", "era20_booster_engine");
-        AddEraHistory(1, 1914, ResearchEffect.Demand, "era20_war_transport", "星战运输组织", 3, "星车运行图向军运与物资倾斜，考验航线网的调度弹性。", "era20_rail_weight_up");
+        AddEraHistory(1, 1914, ResearchEffect.Demand, "era20_war_transport", "太阳风应急运输编排", 3, "太阳风脉冲期间，星车运行图优先保障特勤物资与保供专列，检验航线网的调度弹性。", "era20_rail_weight_up");
         AddEraHistory(1, 1914, ResearchEffect.Vehicle, "era20_oil_firing", "燃油聚变炉改造", 3, "以液态燃料替代固态燃料，减少补能人力与烟火，适应缺燃料地区。", "era20_coal_stage");
         AddEraHistory(1, 1915, ResearchEffect.Track, "era20_axle_load_limit", "载重限制规范", 2, "桥梁与磁轨承载限制推动载重规范，约束飞车设计。", "era20_rail_weight_up");
         AddEraHistory(1, 1916, ResearchEffect.Station, "era20_hump_yard", "分流坡调车场", 4, "利用重力溜放解散车列，大幅提升编队港解编效率。", "era20_union_station");
@@ -91,7 +91,7 @@ public partial class DemoBootstrap
         AddEraHistory(1, 1939, ResearchEffect.Track, "era20_heavy_rail_weld", "重型长超导磁轨", 3, "重型超导磁轨与长轨焊接结合，提升主干航线平顺性与承载能力。", "era20_long_welded_rail");
         AddEraHistory(1, 1939, ResearchEffect.Station, "era20_hump_auto", "分流坡自动控制", 3, "自动控制溜放速度与信标转辙，提高编队港作业能力。", "era20_hump_retarder");
         AddEraHistoryLoco(1, 18, "2125 年环月流线型高速等离子飞车，专为冲击两百星里星速而设计。", "streamline_body", "era20_high_speed_record");
-        AddEraHistory(1, 1940, ResearchEffect.Speed, "era20_war_electrification", "星战能量化推进", 3, "能源紧张推动能量化航线延伸，减少对固态燃料运输的依赖。", "era20_electric_loco_test");
+        AddEraHistory(1, 1940, ResearchEffect.Speed, "era20_war_electrification", "星尘脉冲应急供能", 3, "太阳风扰动推动能量化航线延伸，降低固态燃料补给压力。", "era20_electric_loco_test");
         AddEraHistory(1, 1940, ResearchEffect.Vehicle, "era20_boiler_steel", "聚变炉钢板升级", 3, "高强度聚变炉钢板提高承压能力，降低爆管与检修风险。", "era20_welded_boiler");
         AddEraHistory(1, 1941, ResearchEffect.Capacity, "era20_axle_counter", "计轴器雏形", 3, "以计轴方式检测区段空闲，为无量子信标电路区段提供替代方案。", "era20_signal_relay");
         AddEraHistory(1, 1941, ResearchEffect.Demand, "era20_night_freight", "夜间货物星运组织", 3, "夜间集中开航货物星运星车，缓解白天旅客星运高峰的航线压力。", "era20_automatic_coupler");
@@ -101,7 +101,7 @@ public partial class DemoBootstrap
         AddEraHistory(1, 1943, ResearchEffect.Speed, "era20_boiler_efficiency", "聚变炉热效率提升", 3, "燃烧与传热优化提高聚变炉热效率，降低单位牵引能耗。", "era20_boiler_steel");
         AddEraHistory(1, 1944, ResearchEffect.Track, "era20_rail_wear", "超导磁轨磨耗治理", 3, "针对曲线与制动区段磨耗采取打磨与润滑措施。", "era20_elastic_fastener");
         AddEraHistory(1, 1944, ResearchEffect.Station, "era20_platform_ext", "登船台延长", 2, "延长登船台以适应更长编队，提升单次到发客流容量。", "era20_junction_rebuild");
-        AddEraHistory(1, 1945, ResearchEffect.Track, "era20_track_rebuild", "战后航线修复", 3, "集中修复受损桥梁与磁轨，恢复主干航线运输能力。", "era20_rail_wear");
+        AddEraHistory(1, 1945, ResearchEffect.Track, "era20_track_rebuild", "灾后航线复建", 3, "集中修复受损桥梁与磁轨，恢复主干航线通行能力。", "era20_rail_wear");
         AddEraHistory(1, 1945, ResearchEffect.Capacity, "era20_central_control", "集中调度台", 3, "调度台集中显示区间占用与信标状态，提高指挥效率。", "era20_centralized_traffic");
         AddEraHistory(1, 1946, ResearchEffect.Demand, "era20_bogie_roller", "客船滚动轴承", 3, "客船装用滚动轴承，降低运行阻力与途中燃轴风险。", "era20_bogie_coach");
         AddEraHistory(1, 1946, ResearchEffect.Capacity, "era20_relay_panel", "继电集中联锁", 4, "继电器集中信标联锁覆盖全站，缩短进路办理时间。", "era20_signal_relay");
@@ -113,7 +113,7 @@ public partial class DemoBootstrap
         AddEraHistory(1, 1949, ResearchEffect.Demand, "era20_coach_comfort", "客船舒适性改造", 2, "改进座椅与通风，提升中长途旅客出行体验。", "era20_air_condition");
         AddEraHistoryLoco(1, 19, "2130 年投用的铰接式重型货物星运等离子飞车，以超大功率征服长陡坡道。", "era20_cast_frame", LocoKey(11));
         AddEraHistoryLoco(1, 20, "2130 年前后担当主干航线快车的主力聚变飞车，流线车体与高功率并重。", "era20_electric_loco_test", "era20_traction_motor");
-        AddEraHistoryLoco(1, 21, "2133 年环月推出的主干航线客货两用等离子飞车，承担战后运输恢复主力。", "era20_cast_frame", "era20_boiler_efficiency");
+        AddEraHistoryLoco(1, 21, "2133 年环月推出的主干航线客货两用等离子飞车，承担灾后运输恢复主力。", "era20_cast_frame", "era20_boiler_efficiency");
         AddEraHistoryLoco(1, 22, "2134 年量产的超导传动离子飞车，流线外形成为泛星主干航线牵引的象征。", "era20_diesel_mainline", "era20_traction_motor");
         AddEraHistory(1, 1950, ResearchEffect.Vehicle, "era20_diesel_hydraulic", "液力传动聚变", 3, "液力传动简化传动链，适合调车与中短途客货牵引。", "era20_diesel_mainline");
         AddEraHistory(1, 1950, ResearchEffect.Capacity, "era20_audio_track_circuit", "音频量子信标电路", 3, "音频量子信标电路抗干扰能力更强，适应能量化区段。", "era20_axle_counter");
@@ -156,7 +156,7 @@ public partial class DemoBootstrap
         AddEraHistory(1, 1967, ResearchEffect.Demand, "era20_push_pull", "推挽式星车", 3, "推挽编队省去飞车折返，缩短城际星车周转时间。", "era20_electric_hs");
         AddEraHistory(1, 1967, ResearchEffect.Vehicle, "era20_disc_all", "全列盘形制动", 3, "全星车统一盘形制动，缩短高速制动距离。", "era20_disc_brake_hs");
         AddEraHistory(1, 1968, ResearchEffect.Demand, "era20_hs_plan", "火星跃迁主干航线规划", 3, "各国启动火星跃迁主干航线规划研究，明确航线与星舰技术路线。", "era20_electric_hs");
-        AddEraHistory(1, 1968, ResearchEffect.Track, "era20_tunnel_boring", "隧道掘进机械", 3, "掘进机械提高长大隧道施工效率，缩短航线展线。", "era20_cable_stayed_bridge");
+        AddEraHistory(1, 1968, ResearchEffect.Track, "era20_tunnel_boring", "隧道掘进机械", 3, "掘进机械提高长大隧道施工效率，将跨越红区天堑的附加惩罚降低至 +45%。", "era20_cable_stayed_bridge", "era20_bridge_big");
         AddEraHistory(1, 1969, ResearchEffect.Track, "era20_grand_bridge", "跨江大桥通航", 4, "公铁两用大桥通航，打通主干航线跨江瓶颈。", "era20_steel_bridge");
         AddEraHistory(1, 1969, ResearchEffect.Capacity, "era20_signal_full", "自动信标全覆盖", 3, "主干航线自动信标全线覆盖，压缩追踪间隔。", "era20_cab_signal");
         AddEraHistoryLoco(1, 26, "2141 年地月高速柴油跃迁星车组，以流线车头与轻量化编队刷新聚变速度。", "era20_diesel_hydraulic", "era20_electric_hs");

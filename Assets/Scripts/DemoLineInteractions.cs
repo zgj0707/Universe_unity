@@ -366,7 +366,11 @@ public partial class DemoBootstrap
 
         Txt(p.transform, "运 营", 26, Ink, 36, 470 + extra, 300, 36, TextAnchor.MiddleLeft);
         Txt(p.transform, "星港 " + unique + "  星舰 " + line.trains + "/8  航线长度 " + FormatLineKm(line.st), 23, Ink, 36, 420 + extra, 860, 36, TextAnchor.MiddleLeft);
-        Txt(p.transform, "最高区段需求 " + Mathf.RoundToInt(LinePeakSectionDemand(line)) + " 人次/日  平均速度 " + Mathf.RoundToInt(FleetTrait(line, 2)*100) + "%", 23, InkSoft, 36, 382 + extra, 860, 34, TextAnchor.MiddleLeft);
+        int terrainPct = Mathf.RoundToInt(line.terrainPenaltyRatio * 100f);
+        int maintPct = Mathf.RoundToInt((LineTerrainMaintFactor(line) - 1f) * 100f);
+        string terrainTag = terrainPct > 0 ? $"  地形 +{terrainPct}%（维保 +{maintPct}%）" : "  地形平缓";
+        var opsMeta = Txt(p.transform, "最高区段需求 " + Mathf.RoundToInt(LinePeakSectionDemand(line)) + " 人次/日  航速 " + Mathf.RoundToInt(LineEffectiveSpeedRatio(line)*100) + "%" + terrainTag, 22, InkSoft, 36, 382 + extra, 860, 34, TextAnchor.MiddleLeft);
+        FitSingleLine(opsMeta, 22);
         if (seg >= 0 && seg < line.st.Count - 1)
             Txt(p.transform, "选中段：" + stations[line.st[seg]].name + " ⇄ " + stations[line.st[seg + 1]].name, 22, line.color, 36, 344 + extra, 860, 34, TextAnchor.MiddleLeft);
         ScrollableText(p.transform, pathText, 22, InkSoft, 36, 296, 860, pathHeight);
