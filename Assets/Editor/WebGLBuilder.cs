@@ -44,8 +44,52 @@ public static class WebGLBuilder
         }
     }
 
+    public static void CompressResourcesForWebGL()
+    {
+        // 1. 压缩 Resources 下纹理（开启 Crunch 压缩，非地图大背景限制为 1024，地图保持 2048）
+        string[] texGuids = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Resources" });
+        int texChanged = 0;
+        foreach (string guid in texGuids)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            var ti = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (ti == null) continue;
+            bool isMap = path.IndexOf("/MapArt/", StringComparison.OrdinalIgnoreCase) >= 0;
+            int targetMax = isMap ? 2048 : 1024;
+            bool dirty = false;
+            if (ti.maxTextureSize > targetMax) { ti.maxTextureSize = targetMax; dirty = true; }
+            if (ti.textureCompression != TextureImporterCompression.Compressed) { ti.textureCompression = TextureImporterCompression.Compressed; dirty = true; }
+            if (!ti.crunchedCompression) { ti.crunchedCompression = true; dirty = true; }
+            if (ti.compressionQuality != 60) { ti.compressionQuality = 60; dirty = true; }
+            if (dirty) { ti.SaveAndReimport(); texChanged++; }
+        }
+
+        // 2. 压缩 Resources 下音频（Vorbis quality 0.25，大幅削减 39MB 长 BGM 体积）
+        string[] audGuids = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Resources" });
+        int audChanged = 0;
+        foreach (string guid in audGuids)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            var ai = AssetImporter.GetAtPath(path) as AudioImporter;
+            if (ai == null) continue;
+            var settings = ai.defaultSampleSettings;
+            bool dirty = false;
+            if (settings.compressionFormat != AudioCompressionFormat.Vorbis) { settings.compressionFormat = AudioCompressionFormat.Vorbis; dirty = true; }
+            if (Mathf.Abs(settings.quality - 0.25f) > 0.02f) { settings.quality = 0.25f; dirty = true; }
+            if (settings.loadType != AudioClipLoadType.CompressedInMemory) { settings.loadType = AudioClipLoadType.CompressedInMemory; dirty = true; }
+            if (dirty)
+            {
+                ai.defaultSampleSettings = settings;
+                ai.SaveAndReimport();
+                audChanged++;
+            }
+        }
+        Debug.Log($"[WebGLBuilder] 素材压缩完成：纹理优化 {texChanged} 个，音频优化 {audChanged} 个");
+    }
+
     public static void BuildWebGL()
     {
+        CompressResourcesForWebGL();
         RunWithoutTestSaves(() =>
         {
             string outDir = Path.GetFullPath("Build/WebGL");
