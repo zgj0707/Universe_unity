@@ -370,7 +370,8 @@ public partial class DemoBootstrap
         return fresh;
     }
 
-    bool CanEnterEvents() => lines.Count >= 1;
+    // 限时活动已下线（2026-12-02）：整体关闭入口，代码保留待后续复用
+    bool CanEnterEvents() => false;
 
     bool IsEventActive(string eventId)
     {

@@ -1263,9 +1263,10 @@ public partial class DemoBootstrap : MonoBehaviour
     void BuildLeftRail()
     {
         leftRailGos.Clear();
-        string[] names = { "任务", "图鉴", "排行", "活动" };
-        string[] icons = { "手帐", "博物", "评级", "限时" };
-        Color[] accents = { new Color(0.85f,0.48f,0.28f,0.95f), Matcha, Indigo, Vermilion };
+        // 限时活动已下线（2026-12-02）：左侧栏只保留任务/图鉴/排行
+        string[] names = { "任务", "图鉴", "排行" };
+        string[] icons = { "手帐", "博物", "评级" };
+        Color[] accents = { new Color(0.85f,0.48f,0.28f,0.95f), Matcha, Indigo };
         for (int i = 0; i < names.Length; i++)
         {
             int k = i;
@@ -1284,13 +1285,6 @@ public partial class DemoBootstrap : MonoBehaviour
                 sceneryBadge = dotGo;
                 dotGo.SetActive(pendingCheckin.Count > 0 || CountClaimablePlaques() > 0);
             }
-            else if (i == 3)
-            {
-                Img(Rect("EventBadgeRing", b.transform, 88, 76, 26, 26), CardBg, spriteCircle).raycastTarget = false;
-                var evDot = Rect("EventBadge", b.transform, 90, 78, 22, 22); Img(evDot, Vermilion, spriteCircle).raycastTarget = false;
-                eventBadgeGo = evDot;
-                evDot.SetActive(HasAnyEventBadge());
-            }
             var btn = b.AddComponent<Button>(); btn.targetGraphic = b.GetComponent<Image>();
             btn.onClick.AddListener(() => {
                 PlayClickSfx();
@@ -1305,7 +1299,6 @@ public partial class DemoBootstrap : MonoBehaviour
                     if (!IsFeatureUnlocked(GameFeature.Leaderboard)) { PlayErrorSfx(); Toast(FeatureLockHint(GameFeature.Leaderboard)); return; }
                     OpenLeaderboard();
                 }
-                else OpenEventScreen();
             });
         }
     }
