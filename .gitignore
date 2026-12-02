@@ -116,3 +116,6 @@ InitTestScene*.unity*
 # Local tool cache & audio backups (not for VCS)
 /.taptap/
 /BackupAudio/
+
+# WeChat minigame transform tool intermediate data (regenerated on export)
+/TextToolDatas/
